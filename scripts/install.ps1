@@ -27,7 +27,8 @@ $folders = @(
     "$TargetDir\Outfits",
     "$TargetDir\Vehicles",
     "$TargetDir\Spooner",
-    "$TargetDir\Sounds"
+    "$TargetDir\Sounds",
+    "$TargetDir\Fonts"
 )
 foreach ($f in $folders) {
     if (-not (Test-Path -LiteralPath $f)) {

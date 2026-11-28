@@ -33,6 +33,7 @@ menyooStuff/
 ├── menyooConfig.ini            # Persisted theme, HUD, sound & hotkey preferences
 ├── rvas.json                   # (User-supplied) External target offset/function schema
 ├── Sounds/                     # (Optional) Drop custom PCM .wav files to override synth audio
+├── Fonts/                      # (Optional) Drop Pricedown / Chalet / HouseScript .ttf or .otf for the exact Menyoo look
 ├── Previews/                   # (Optional, OFF by default) User-supplied 320×180 PNG thumbnails
 ├── Outfits/                    # Saved wardrobe presets (*.json)
 ├── Vehicles/                   # Saved custom vehicle builds (*.json)
@@ -46,8 +47,9 @@ menyooStuff/
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | `MENYOO_DX12` | `0` | Set to `1` to enable the DirectX 12 overlay in a host runtime. |
-| `MENYOO_DX12_DIR` | `./menyooStuff` | Explicit path to the `menyooStuff` folder (`menyooConfig.ini`, `rvas.json`, saves). |
+| `MENYOO_DX12_DIR` | `menyooStuff` beside the exe | Explicit path to the `menyooStuff` folder (`menyooConfig.ini`, `rvas.json`, saves, fonts). `install.ps1 -LaunchPreview` sets it for you. |
 | `MENYOO_DX12_LIVE_HOOKS` | `0` | Set to `1` to auto-install the external-schema main-thread callsite hook on startup. |
+| `MENYOO_DX12_BACKDROP` | unset | Path to a 1920×1080 PNG drawn behind the menu in the preview window and screenshot renders. |
 
 ---
 
@@ -60,7 +62,22 @@ By design, `menyoo-dx12` contains **zero hardcoded target binary offsets**. All 
 
 ---
 
-## 5. DirectX 12 Host Integration
+## 5. Fonts (Classic Menyoo Look)
+
+The menu follows Menyoo's GTA font slots. If the real faces are available, it uses them; otherwise it falls back to stock Windows fonts that keep the same layout.
+
+| GTA slot | Used for | Looks for | Fallback |
+| :--- | :--- | :--- | :--- |
+| Font 7 | Titles | `Pricedown Bl`, `Pricedown` | Impact |
+| Font 4 | Option rows | `Chalet Comprime Cologne`, `Chalet Comprime` | Bahnschrift SemiCondensed |
+| Font 1 | Section breaks | `HouseScript`, `House Script` | Segoe Script |
+| Font 0 | Values, option count | `Chalet London` | Segoe UI |
+
+Put `.ttf` / `.otf` files in `menyooStuff/Fonts/` (registered privately for the process, nothing is installed system-wide) or install them normally, then restart the preview or host. Pricedown is free from [Typodermic](https://typodermicfonts.com/pricedown/); GTA's own Chalet and HouseScript fonts aren't redistributable, so they aren't included.
+
+---
+
+## 6. DirectX 12 Host Integration
 
 When integrating `menyoo_dx12` into a DX12 application or swapchain wrapper:
 

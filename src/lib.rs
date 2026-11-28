@@ -986,4 +986,57 @@ mod tests {
             );
         }
     }
+
+    /// Renders the README gallery scenes (no toasts) as BMPs into `MENYOO_GALLERY_DIR`.
+    /// Run: `MENYOO_GALLERY_DIR=out cargo test --release readme_gallery -- --ignored`
+    /// (set `MENYOO_DX12_BACKDROP` to a 1920x1080 PNG to render over a scene).
+    #[test]
+    #[ignore = "writes README screenshots; run on demand"]
+    fn readme_gallery() {
+        let Ok(dir) = std::env::var("MENYOO_GALLERY_DIR") else {
+            return;
+        };
+        let dir = std::path::PathBuf::from(dir);
+        std::fs::create_dir_all(&dir).expect("gallery dir");
+
+        let mut state = MenyooState::new();
+        state.open_menu();
+        let mut renderer = MenyooRenderer::new();
+        let bg = postfx::find_default_backdrop(&state.stuff_dir)
+            .and_then(|p| postfx::load_png_backdrop(&p, CANVAS_W, CANVAS_H));
+
+        let theme = |name: &str| {
+            config::THEMES
+                .iter()
+                .find(|t| t.name == name)
+                .expect("theme exists")
+        };
+        let scenes: [(&str, &str, menu::SubmenuId, usize); 6] = [
+            ("main", "Menyoo Classic Cyan", menu::SubmenuId::MainMenu, 0),
+            ("player", "Menyoo Classic Cyan", menu::SubmenuId::PlayerOptions, 10),
+            ("weapons", "Menyoo Classic Cyan", menu::SubmenuId::WeaponOptions, 1),
+            ("spawner", "Elegant Purple", menu::SubmenuId::VehicleSpawner, 3),
+            ("landmarks", "Black & Red", menu::SubmenuId::TeleportLandmarks, 2),
+            ("themes", "Black & Green", menu::SubmenuId::SettingsThemes, 4),
+        ];
+
+        state.player_invincible = true;
+        state.player_never_wanted = true;
+        state.rapid_fire = true;
+        for (file, theme_name, sub, op) in scenes {
+            state.cfg = config::MenyooConfig::default();
+            state.cfg.apply_theme(theme(theme_name));
+            state.current_sub = sub;
+            state.current_op = op;
+            state.toasts.clear();
+            renderer.render(&state);
+            render::write_preview_bmp_over(
+                &renderer.canvas,
+                bg.as_deref(),
+                PostFxParams::default(),
+                &dir.join(format!("{file}.bmp")),
+            )
+            .expect("write gallery bmp");
+        }
+    }
 }

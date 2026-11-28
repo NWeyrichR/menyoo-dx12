@@ -1,71 +1,81 @@
 <div align="center">
 
-<img src="docs/hero.svg" alt="Menyoo DX12 — Pure-Rust DirectX 12 Mod Menu Overlay for GTA" width="100%"/>
+# Menyoo DX12
 
-<br/><br/>
+**The classic Menyoo trainer menu, rebuilt in pure Rust as a native DirectX 12 overlay for the new GTA.**
+
+Same look you know from Menyoo PC on GTA V: the cyan titlebox with its spinning globe glare, Pricedown title, see-through option list, green/red globe toggles and the `1 / 10` footer. It's drawn by its own renderer and runs single-player only.
+
+<br/>
 
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_Edition-f74c00?style=for-the-badge&logo=rust&logoColor=white)](https://www.rust-lang.org/)
 [![DirectX 12](https://img.shields.io/badge/DirectX_12-Native_Swapchain-00d4ff?style=for-the-badge&logo=windows&logoColor=white)](docs/INSTALL.md)
 [![Schema v11.0](https://img.shields.io/badge/External_Schema-v11.0_(190_RVAs)-ff2e9f?style=for-the-badge)](config/rvas.example.json)
-[![Zero Overhead](https://img.shields.io/badge/Closed_Cost-0.00ms_GPU-00e676?style=for-the-badge)](#-architecture)
-[![License: MIT](https://img.shields.io/badge/License-MIT-7c4dff?style=for-the-badge)](LICENSE)
+[![Single-player only](https://img.shields.io/badge/Mode-Single--player_only-00e676?style=for-the-badge)](#-disclaimer)
 
 <br/>
 
+<img src="docs/screenshots/in_scene.png" alt="Menyoo DX12 Player Options open over a city skyline at dusk, with the cyan titlebox, globe glare and green/red toggles" width="100%"/>
+
+<sub>Rendered by <code>cargo test readme_gallery</code> straight from the overlay's 1080p canvas, over a procedural backdrop.</sub>
+
 <p>
-  <a href="#-ui-gallery"><b>UI Gallery</b></a> &nbsp;·&nbsp;
-  <a href="#-complete-feature-matrix"><b>Feature Matrix</b></a> &nbsp;·&nbsp;
-  <a href="#-architecture"><b>Architecture</b></a> &nbsp;·&nbsp;
-  <a href="#-quick-install"><b>Quick Install</b></a> &nbsp;·&nbsp;
-  <a href="#-controls--keybinds"><b>Controls</b></a>
+  <a href="#-the-classic-menyoo-look"><b>Classic Look</b></a> &nbsp;·&nbsp;
+  <a href="#-gallery"><b>Gallery</b></a> &nbsp;·&nbsp;
+  <a href="#-complete-feature-matrix"><b>Features</b></a> &nbsp;·&nbsp;
+  <a href="#-quick-install"><b>Install</b></a> &nbsp;·&nbsp;
+  <a href="#-controls--keybinds"><b>Controls</b></a> &nbsp;·&nbsp;
+  <a href="#-credits"><b>Credits</b></a>
 </p>
 
 </div>
 
 ---
 
-<table>
-  <tr>
-    <td align="center" width="16.6%"><h3><code>0.00 ms</code></h3><sub>Closed GPU Cost</sub></td>
-    <td align="center" width="16.6%"><h3><code>190</code></h3><sub>External Schema RVAs</sub></td>
-    <td align="center" width="16.6%"><h3><code>18</code></h3><sub>Live 3D Fun Guns</sub></td>
-    <td align="center" width="16.6%"><h3><code>69</code></h3><sub>Native Explosion Tags</sub></td>
-    <td align="center" width="16.6%"><h3><code>16</code></h3><sub>Built-In Themes</sub></td>
-    <td align="center" width="16.6%"><h3><code>0</code></h3><sub>External UI Crates</sub></td>
-  </tr>
-</table>
+## 🎯 The Classic Menyoo Look
+
+Every measurement comes from MAFINS's original [`Menu.cpp`](https://github.com/MAFINS/MenyooSP/blob/master/Solution/source/Menu/Menu.cpp), mapped onto a 1920×1080 canvas, and was checked against in-game screenshots of Menyoo PC.
+
+| Element | Menyoo PC (GTA V) | Menyoo DX12 |
+| :--- | :--- | :--- |
+| **Panel** | `0.20` wide, centred on `0.16` | 384 px wide, left edge at 115 px |
+| **Titlebox** | `Gradient_Nav` in `RGBA(0,255,255,247)` + `MP_MENU_GLARE` | Same colour, wireframe globe glare that slowly turns |
+| **Title** | Font 7 (Pricedown), scale `0.75 / 0.62 / 0.51` by length, outlined when white | Pricedown if installed, Impact otherwise, same three sizes |
+| **Options** | 14 visible rows of `0.035` (38 px), Font 4 (Chalet Comprimé) at `0.40` | 14 rows × 38 px, Chalet if installed, Bahnschrift otherwise |
+| **List background** | `Gradient_Bgd` at `RGBA(10,10,10,200)` | Same, with the world showing through |
+| **Selection** | `Gradient_Nav` white @ 211, black text | Same |
+| **Submenu arrow** | `"  ~b~>"` in HUD blue | Blue `>` in `(93,182,229)` |
+| **Toggles** | `rankglobe_21x21_colour`, green `(102,255,102)` / red `(255,102,102)` | Filled globe oval with grid lines, same colours |
+| **Section breaks** | Font 1 (HouseScript), centred | HouseScript if installed, Segoe Script otherwise |
+| **Footer** | Titlebox colour, thin white line, `shop_arrows_upANDdown`, `n / total` | Same, outline chevrons only when the list scrolls |
+| **Scrolling** | `GTA_MAXOP 14`, `GTA_SCROLLOP 8`, `GTA_BETOP 6` | Same window maths |
+| **Shop banners** | Ammu-Nation / Los Santos Customs art above a 22 px stripe | Same layout with built-in banner art |
+
+### Use the real fonts (optional)
+
+GTA's own fonts can't ship with this repo. To get a 1:1 match, drop font files you have into `menyooStuff/Fonts/` and they're picked up on the next launch:
+
+| Slot | Looks for | Falls back to |
+| :--- | :--- | :--- |
+| Titles (font 7) | `Pricedown Bl`, `Pricedown` ([free from Typodermic](https://typodermicfonts.com/pricedown/)) | Impact |
+| Options (font 4) | `Chalet Comprime Cologne`, `Chalet Comprime` | Bahnschrift SemiCondensed |
+| Breaks (font 1) | `HouseScript`, `House Script` | Segoe Script |
+| Values / count (font 0) | `Chalet London` | Segoe UI |
+
+Fonts installed system-wide work too. Sizes are calibrated per face, so swapping fonts doesn't change the layout.
 
 ---
 
-## 🎨 UI Gallery
+## 🎨 Gallery
 
-Every image below shows **pure UI output** rendered directly by Menyoo DX12's native Rust software rasterizer (`1920×1080` premultiplied-BGRA canvas composited via a single DirectX 12 fullscreen triangle pass).
-
-### Core Menu, 6-Star Wanted, Survival & Live Telemetry HUD
+### Classic Cyan: Main Menu · Player Options · Ammu-Nation
 <div align="center">
-  <img src="docs/screenshots/ui_01_overview.png" alt="Menyoo DX12 Main Menu, Player Options 6-Star Scale, Survival & Cores, and Live Telemetry HUD" width="100%"/>
+  <img src="docs/screenshots/menu_classic.png" alt="Main Menu, Player Options with green and red globe toggles, and Weapon Options under the Ammu-Nation shop banner, all in Menyoo Classic Cyan" width="100%"/>
 </div>
 
-<br/>
-
-<table>
-  <tr>
-    <td width="50%" align="center">
-      <b>Menyoo Customs — Tuning, Custom Plate, Extras (1–13) &amp; Per-Channel Neon</b><br/><br/>
-      <img src="docs/screenshots/ui_02_customs_neon.png" alt="Menyoo Customs and Per-Channel Underglow Neon & Vehicle Extras 1-13 UI" width="100%"/>
-    </td>
-    <td width="50%" align="center">
-      <b>Ammu-Nation &amp; Armed Squad AI — Optics, Wear, Defenders, Hitmen &amp; Pets</b><br/><br/>
-      <img src="docs/screenshots/ui_03_armory_squad.png" alt="Ammu-Nation Weapon Options and Armed Squad AI UI" width="100%"/>
-    </td>
-  </tr>
-</table>
-
-<br/>
-
-### Weather & Native FX · 3D Object Spooner · 31 World Landmarks (3 Live Built-In Themes)
+### Built-in themes: Elegant Purple · Black & Red · Black & Green
 <div align="center">
-  <img src="docs/screenshots/ui_04_world_themes.png" alt="Weather Options (Cyan Theme), 3D Object Spooner (Sunset Neon Theme), and 31 World Landmarks (Midnight Theme)" width="100%"/>
+  <img src="docs/screenshots/menu_themes.png" alt="Vehicle Spawner in Elegant Purple, World Landmarks in Black and Red, and the Themes list in Black and Green" width="100%"/>
 </div>
 
 ---
@@ -129,19 +139,19 @@ Every image below shows **pure UI output** rendered directly by Menyoo DX12's na
   <img src="docs/architecture.svg" alt="Menyoo DX12 Architecture Diagram" width="100%"/>
 </div>
 
-- **Zero External UI Dependencies:** Custom anti-aliased GDI text + premultiplied-BGRA vector rasterizer (`render.rs`) with auto-fitting section headers, animated glare, rank-globe toggle orbs, and color swatches.
-- **0.00 ms Closed Overhead:** `has_overlay_to_draw()` checks a single relaxed `AtomicBool` (~0.5 ns) before touching any DirectX 12 command list.
-- **External Cleanroom Schema (`rvas.json`):** Zero hardcoded binary offsets in Rust. All 190 runtime globals, offsets, and functions load from an external JSON schema ([`config/rvas.example.json`](config/rvas.example.json)) with **`Ctrl + F7` live hot-reload** and O(1) pool liveness validation (`is_entity_live_in_pool`).
+- **No UI crates.** `render.rs` is its own premultiplied-BGRA rasterizer with anti-aliased GDI text, Menyoo's gradients, the titlebox glare, globe toggles and colour swatches.
+- **Nothing to pay when closed.** `has_overlay_to_draw()` checks one relaxed `AtomicBool` before touching any DirectX 12 command list.
+- **No hardcoded offsets.** All 190 runtime globals, offsets and functions load from an external JSON schema ([`config/rvas.example.json`](config/rvas.example.json)). Press `Ctrl + F7` to hot-reload it, and entity handles are checked against their pools before use.
 
 ---
 
 ## 🚀 Quick Install
 
 ### Prerequisites
-- **Windows 10 / 11 (x64)** with DirectX 12 GPU
-- **Rust `1.88+`** ([rustup.rs](https://rustup.rs/))
+- **Windows 10 / 11 (x64)** with a DirectX 12 GPU
+- **Rust `1.88+`** ([rustup.rs](https://rustup.rs/)) and the MSVC build tools
 
-### Option 1 — Standalone Interactive Preview Window
+### Option 1: Standalone preview window
 
 ```powershell
 git clone https://github.com/joeplenty/menyoo-dx12.git
@@ -149,9 +159,9 @@ cd menyoo-dx12
 powershell -ExecutionPolicy Bypass -File .\scripts\install.ps1 -LaunchPreview
 ```
 
-Stages `menyooStuff/` (`Outfits/`, `Vehicles/`, `Spooner/`, `menyooConfig.ini`, `rvas.example.json`), builds the release binary (`menyoo-preview.exe`), and launches the live desktop preview window so you can explore every submenu, theme, and sound cue immediately.
+This stages `menyooStuff/` (`Outfits/`, `Vehicles/`, `Spooner/`, `Sounds/`, `Fonts/`, `menyooConfig.ini`, `rvas.example.json`), builds `menyoo-preview.exe`, and opens the desktop preview so you can click through every submenu, theme and sound.
 
-### Option 2 — Integrate into a DirectX 12 Swapchain Host
+### Option 2: Integrate into a DirectX 12 swapchain host
 
 ```toml
 [dependencies]
@@ -161,13 +171,13 @@ menyoo-dx12 = { git = "https://github.com/joeplenty/menyoo-dx12.git" }
 ```rust
 use menyoo_dx12::host_bridge::{HostPerfSnapshot, update_perf};
 
-// 1. Optional: push host telemetry for the non-overlapping top-right HUD
+// 1. Optional: push host telemetry for the top-right HUD
 update_perf(HostPerfSnapshot {
     fps, frame_ms, gpu_ms, draws, vram_used_mb, vram_budget_mb,
     ..Default::default()
 });
 
-// 2. ~0.5 ns atomic fast-path when menu & HUD are hidden
+// 2. One atomic load when the menu and HUD are hidden
 if menyoo_dx12::has_overlay_to_draw() {
     menyoo_dx12::record_present_overlay(
         &device,
@@ -179,7 +189,7 @@ if menyoo_dx12::has_overlay_to_draw() {
 }
 ```
 
-> 📖 See **[docs/INSTALL.md](docs/INSTALL.md)** for environment variables (`MENYOO_DX12`, `MENYOO_DX12_DIR`, `MENYOO_DX12_LIVE_HOOKS`), custom `.wav` sounds, and Schema v11.0 hot-reload instructions.
+> 📖 **[docs/INSTALL.md](docs/INSTALL.md)** covers environment variables (`MENYOO_DX12`, `MENYOO_DX12_DIR`, `MENYOO_DX12_LIVE_HOOKS`, `MENYOO_DX12_BACKDROP`), custom `.wav` sounds, fonts and schema hot-reload.
 
 ---
 
@@ -187,7 +197,7 @@ if menyoo_dx12::has_overlay_to_draw() {
 
 | Action | Keyboard | Controller (XInput) |
 | :--- | :--- | :--- |
-| **Open / Close Menu** | `F7` *(customizable in Settings)* | `RB + D-Pad Left` |
+| **Open / Close Menu** | `F7` *(change it in Settings)* | `RB + D-Pad Left` |
 | **Navigate Up / Down** | `↑` / `↓` or `Numpad 8` / `2` | `D-Pad Up` / `Down` |
 | **Adjust Sliders / Values** | `←` / `→` or `Numpad 4` / `6` | `D-Pad Left` / `Right` |
 | **Select / Toggle** | `Enter` or `Numpad 5` | `A` |
@@ -198,23 +208,40 @@ if menyoo_dx12::has_overlay_to_draw() {
 
 ---
 
-## 🧪 Verification & Tests
+## 🧪 Tests & Screenshots
 
 ```powershell
 cargo test
 ```
 
-- `hook::tests::five_byte_callsite_hook_executes_and_restores_cleanly` — Live x64 executable callsite trampoline install, execution & byte-exact restore
-- `trainer::tests::custom_vehicle_and_spooner_scene_roundtrip` — Full Schema v11.0 vehicle & attached 3D Spooner JSON persistence
-- `trainer::tests::weapon_categories_and_balanced_loadout` — Multi-class weapon classification & balanced wheel loadout
-- `tests::renders_menyoo_main_postfx_banners_and_mouse_cleanly` — Full 1080p UI rasterization, banners, Post-FX & mouse hit-testing
-- `previews::tests::png_encode_decode_and_preview_cache_roundtrip` — Pure-Rust `zlib-rs` PNG codec
-- `sound::tests::all_synthesized_cues_are_nonempty_and_bounded` — Procedural WinMM PCM cue bounds
+- `hook::tests::five_byte_callsite_hook_executes_and_restores_cleanly`: installs a live x64 callsite trampoline, runs it, and restores the original bytes exactly
+- `trainer::tests::custom_vehicle_and_spooner_scene_roundtrip`: vehicle and Spooner scene JSON save/load
+- `trainer::tests::weapon_categories_and_balanced_loadout`: weapon classes and the balanced wheel loadout
+- `tests::renders_menyoo_main_postfx_banners_and_mouse_cleanly`: full 1080p menu render, shop banners, Post-FX and mouse hit-testing
+- `previews::tests::png_encode_decode_and_preview_cache_roundtrip`: the pure-Rust `zlib-rs` PNG codec
+- `sound::tests::all_synthesized_cues_are_nonempty_and_bounded`: synthesized WinMM UI sounds
+- `render::tests::font_chain_detects_installed_faces_and_falls_back`: real-font detection and the stock-font fallback for every Menyoo font slot
+
+To regenerate the README screenshots (writes one BMP per scene):
+
+```powershell
+$env:MENYOO_GALLERY_DIR = "gallery"; $env:MENYOO_DX12_BACKDROP = "C:\path\to\backdrop-1920x1080.png"
+cargo test --release readme_gallery -- --ignored
+```
 
 ---
 
+## 📢 Disclaimer
+
+Menyoo DX12 is an unofficial fan project for **single-player / offline play only**. It is not affiliated with or endorsed by Rockstar Games or Take-Two Interactive. Don't use it in online sessions: that breaks the game's terms of service and can get your account banned. Game names, logos and fonts belong to their owners.
+
+## 🙏 Credits
+
+- **[MAFINS](https://github.com/MAFINS/MenyooSP)** for the original Menyoo PC trainer for GTA V (GPL-3.0). Its menu layout, colours, fonts and behaviour are the reference this project recreates.
+- **Ray Larabie / Typodermic** for the Pricedown typeface.
+
 <div align="center">
 
-Released under the **[MIT License](LICENSE)** · Crafted in Pure Rust for DirectX 12
+See [LICENSE](LICENSE) · Built in pure Rust for DirectX 12
 
 </div>

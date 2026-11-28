@@ -915,8 +915,12 @@ fn parse_u8(v: &str, out: &mut u8) {
     }
 }
 
-/// Resolves the `menyooStuff` directory beside the configured data dir or exe.
+/// Resolves the `menyooStuff` directory: `MENYOO_DX12_DIR` (documented, set by
+/// `scripts/install.ps1`), then the legacy `VICTORY_*` variables, then beside the exe.
 pub fn resolve_stuff_dir() -> PathBuf {
+    if let Some(dir) = std::env::var_os("MENYOO_DX12_DIR").filter(|v| !v.is_empty()) {
+        return PathBuf::from(dir);
+    }
     if let Some(dir) = std::env::var_os("VICTORY_MENYOO_DIR").filter(|v| !v.is_empty()) {
         return PathBuf::from(dir);
     }
